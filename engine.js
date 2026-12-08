@@ -540,7 +540,7 @@ const Engine = (function () {
     if (frac > 0.10) {
       fire(1, {
         title: r.zh + meta.l + "确诊感染",
-        text: "「" + meta.cap + "」总统府发布简短声明：" + meta.l + "的新冠检测呈阳性，现已转入地下掩体隔离。全国电视讲话被取消。",
+        text: "「" + meta.cap + "」总统府发布简短声明：" + meta.l + "的新型病毒检测呈阳性，现已转入隔离区接受治疗。全国电视讲话被取消。",
         icon: "🦠", tone: "red",
         mod: { id: "leader-" + r.id, label: meta.cap + "权力真空", icon: "⚖️", tone: "amber", dur: 18, eff: { aware: 1.35 } },
       });

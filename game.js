@@ -1526,6 +1526,8 @@ function artGroup(ev) {
   if (id === "China") return "China";
   if (id === "USA") return "USA";
   if (EU_SET.indexOf(id) >= 0) return "Europe";
+  if (["Indonesia","Thailand","Vietnam","Philippines","Malaysia","Singapore","Myanmar",
+       "Cambodia","Laos","Brunei","Timor-Leste"].indexOf(id) >= 0) return "SEAsia";
   return "";
 }
 function majorArt(ev) {

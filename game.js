@@ -190,15 +190,38 @@ function fitMap() {
 let G_ROT = false;
 function isPortraitPhone() {
   const touch = (navigator.maxTouchPoints || 0) > 0 ||
-    (window.matchMedia && matchMedia("(pointer:coarse)").matches);
+    (window.matchMedia && (matchMedia("(pointer:coarse)").matches || matchMedia("(any-pointer:coarse)").matches)) ||
+    /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent);
   return touch && innerWidth < 900 && innerHeight > innerWidth;
+}
+function viewSize() {
+  const de = document.documentElement;
+  let w = de.clientWidth || innerWidth;
+  let h = de.clientHeight || innerHeight;
+  const vv = window.visualViewport;
+  if (vv) { w = Math.min(w, Math.round(vv.width)); h = Math.min(h, Math.round(vv.height)); }
+  return { w, h };
 }
 function setRot(on) {
   G_ROT = !!on;
   const app = document.getElementById("app");
-  if (app) app.classList.toggle("rot", G_ROT);
+  if (!app) return;
+  app.classList.toggle("rot", G_ROT);
+  if (G_ROT) {
+    const { w, h } = viewSize();
+    app.style.width = h + "px";
+    app.style.height = w + "px";
+    app.style.transform = "translateX(" + w + "px) rotate(90deg)";
+  } else {
+    app.style.width = "";
+    app.style.height = "";
+    app.style.transform = "";
+  }
   if (typeof Globe !== "undefined" && Globe.setRot) Globe.setRot(G_ROT);
-  setTimeout(() => { window.dispatchEvent(new Event("resize")); fitMap(); draw(performance.now()); }, 80);
+  const relayout = () => { fitMap(); if (typeof Globe !== "undefined") Globe.setRot(G_ROT); draw(performance.now()); };
+  requestAnimationFrame(() => requestAnimationFrame(relayout));
+  setTimeout(relayout, 200);
+  setTimeout(relayout, 600);
 }
 function canvasXY(e) {
   if (G_ROT) return Globe.canvasPoint(e.clientX, e.clientY);
@@ -527,10 +550,10 @@ function eventArt(o) {
   let hh = 0; for (let i = 0; i < txt.length; i++) hh = (hh * 31 + txt.charCodeAt(i)) & 0xffff;
   const hs = (hh % 44) - 22;
   const sh = (v) => Math.max(0, Math.min(255, Math.round(v + hs)));
-  c = [sh(c[0]), sh(c[1]), sh(c[2])];
+  const cc = [sh(c[0]), sh(c[1]), sh(c[2])];
   const mz = /「(.+?)」/.exec(txt);
   o.zh = (mz && mz[1]) || o.zh || "";
-  const fc = o.flagColor || "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+  const fc = o.flagColor || "rgb(" + cc[0] + "," + cc[1] + "," + cc[2] + ")";
   x.fillStyle = fc; x.globalAlpha = 0.9; x.fillRect(0, H - 3, W, 3); x.globalAlpha = 1;
   x.fillStyle = "rgba(255,255,255,.55)"; x.font = "600 9px sans-serif";
   x.textAlign = "left"; x.fillText("PLAGUE CORP.", 8, 12);
@@ -1378,7 +1401,6 @@ function renderAchievements(newOnes) {
 }
 
 function startGame() {
-  if (isPortraitPhone()) setRot(true);
   Globe.setOffset(0, 0);
   Globe.setView(0.52, 0.24, 1);
   const genes = Array.from(G.genes);
@@ -1919,7 +1941,20 @@ function parseHash() {
 }
 
 /* ---------------- 启动 ---------------- */
+let rotT = 0;
+function syncRot() {
+  clearTimeout(rotT);
+  rotT = setTimeout(() => {
+    if (isPortraitPhone()) setRot(true);
+    else if (G_ROT) setRot(false);
+    else fitMap();
+  }, 180);
+}
 function boot() {
+  /* 不强制旋转：竖屏用竖屏排版，横屏用横屏排版 */
+  window.addEventListener("resize", syncRot);
+  window.addEventListener("orientationchange", syncRot);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", syncRot);
   setupMap();
   buildStart();
   bind();

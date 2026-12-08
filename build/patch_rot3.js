@@ -1,10 +1,7 @@
 ﻿const fs = require("fs");
-const p = "C:/Users/Administrator/Documents/deepseek-harness/default-workspace/plague-site/style.css";
-let css = fs.readFileSync(p, "utf8");
-css = css.replace(`#app.rot{
-  position:fixed;top:0;left:0;
-  width:100vh;height:100vw;`, `#app.rot{
-  position:fixed;top:0;left:0;
-  width:100vh!important;height:100vw!important;max-width:none!important;max-height:none!important;`);
-fs.writeFileSync(p, css, "utf8");
-console.log(css.includes("max-width:none!important"));
+const p = "C:/Users/Administrator/Documents/deepseek-harness/default-workspace/plague-site/game.js";
+let g = fs.readFileSync(p, "utf8");
+g = g.replace('app.style.transform = "translateX(" + h + "px) rotate(90deg)";',
+              'app.style.transform = "translateX(" + w + "px) rotate(90deg)";');
+fs.writeFileSync(p, g, "utf8");
+console.log("translate fixed");

@@ -539,7 +539,7 @@ function pushPop(o) {
   const p = document.createElement("div");
   p.className = "pop " + (o.tone ? "t-" + o.tone : "") + (o.major ? " major" : " minor");
   const chips = o.chips || [];
-  const thumb = o.art ? popArt(o.art) : '<img class="p-thumb" src="' + eventArt(o) + '" alt="">';
+  const thumb = '<img class="p-thumb" src="' + eventArt(o) + '" alt="">';
   p.innerHTML =
     thumb +
     '<div class="p-body">' +

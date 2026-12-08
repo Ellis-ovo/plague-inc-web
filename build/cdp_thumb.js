@@ -1,0 +1,26 @@
+﻿const port = 9583;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = list.find((t) => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pend = new Map(); let id = 1; const exc = [];
+  ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m.result); pend.delete(m.id); } if (m.method === "Runtime.exceptionThrown") exc.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); });
+  await new Promise((r) => (ws.readyState === 1 ? r() : ws.addEventListener("open", r)));
+  const send = (method, params = {}) => new Promise((res) => { const i = id++; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); const res = r.result || {}; if (res.exceptionDetails) return "THROW:" + JSON.stringify(res.exceptionDetails).slice(0,300); return typeof res.value === "string" ? res.value : JSON.stringify(res.value); };
+  await send("Runtime.enable"); await send("Page.enable");
+  await send("Network.setCacheDisabled", { cacheDisabled: true });
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: "https://ellis-ovo.github.io/plague-inc-web/index.html#auto40,,smart" });
+  await sleep(6000);
+  const a = await ev(`(() => { const P = window.__PLAGUE; P.G.silent = false; P.G.paused = true;
+    P.handleEvent({ kind: "news", tone: "red", icon: "🔥", title: "全球寒潮", text: "北极涡旋南下，北半球气温骤降。", chips: ["寒带 +45%", "持续 25 天"] });
+    return "ok"; })()`);
+  await sleep(900);
+  const diag = await ev(`(() => { const im = document.querySelector(".pop .p-thumb"); return JSON.stringify({ pops: document.querySelectorAll("#pops .pop").length, thumb: im ? { w: im.naturalWidth, r: Math.round(im.getBoundingClientRect().width) } : null }); })()`);
+  const shot = await send("Page.captureScreenshot", { format: "png" });
+  require("fs").writeFileSync("build\\pop_thumb.png", Buffer.from(shot.data, "base64"));
+  console.log("A " + a); console.log("DIAG " + diag); console.log("EXC " + JSON.stringify(exc));
+  ws.close();
+})();

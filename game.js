@@ -2026,6 +2026,7 @@ function boot() {
   /* 不强制旋转：竖屏用竖屏排版，横屏用横屏排版 */
   window.addEventListener("resize", syncRot);
   window.addEventListener("orientationchange", syncRot);
+  setTimeout(syncRot, 60); syncRot();   /* 启动即判定 */
   if (window.visualViewport) window.visualViewport.addEventListener("resize", syncRot);
   setupMap();
   buildStart();

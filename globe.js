@@ -298,7 +298,9 @@ const Globe = (function () {
       PTS.delete(e.pointerId);
       if (PTS.size < 2) pinchD = 0;
       if (!V.dragging) return;
+      const tap = V.moved < 9;
       V.dragging = false;
+      if (tap && V.onTap) { try { V.onTap(e); } catch (err) {} }
       cv.classList.remove("grabbing");
       try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
     };

@@ -1899,6 +1899,9 @@ function bind() {
   C.cv.addEventListener("mousemove", onMapMove);
   C.cv.addEventListener("mouseleave", () => { G.hover = null; });
   $("mapWrap").addEventListener("click", onMapClick);
+  Globe.onTap = function (e) {
+    if (G.pickMode || (!G.s && G.screen === "menu")) onMapClick(e);
+  };
   /* 选地区模式：捕获阶段监听，避免任何浮层遮挡点击 */
   document.addEventListener("click", function (e) {
     if (!G.pickMode) return;

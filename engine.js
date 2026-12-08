@@ -512,12 +512,13 @@ const Engine = (function () {
     if ((r.def.wealth || 1) >= 3 || (r.def.health || 0) >= 4) return "dev";
     return null;
   }
-  const MAJOR_THRESH = { p5: 0.80, hot: 0.10, dev: 0.20 };
+  const MAJOR_CHANCE = { p5: 0.80, dev: 0.20, hot: 0.10 };
 
   function majorEvents(s, r, events) {
     if ((s.majorCount || 0) >= 22) return;
     const tier = majorTier(r);
     if (!tier) return;
+    if (r.majorRoll === 0) return;
     const meta = MAJOR_COUNTRIES[r.id];
     if (!meta) return;
     const frac = (r.infected + r.dead) / Math.max(1, r.pop);
@@ -530,8 +531,13 @@ const Engine = (function () {
       events.push(Object.assign({ kind: "major", region: r.id, zh: r.zh, cap: meta.cap, flagColor: meta.f }, ev));
     };
 
-    const T = MAJOR_THRESH[tier];
-    if (frac > T) {
+    if (frac > 0.05) {
+      if (r.majorRoll === undefined) {
+        r.majorRoll = Math.random() < MAJOR_CHANCE[tier] ? 1 : 0;
+      }
+      if (!r.majorRoll) return;
+    } else return;
+    if (frac > 0.10) {
       fire(1, {
         title: r.zh + meta.l + "确诊感染",
         text: "「" + meta.cap + "」总统府发布简短声明：" + meta.l + "的新冠检测呈阳性，现已转入地下掩体隔离。全国电视讲话被取消。",
@@ -539,7 +545,7 @@ const Engine = (function () {
         mod: { id: "leader-" + r.id, label: meta.cap + "权力真空", icon: "⚖️", tone: "amber", dur: 18, eff: { aware: 1.35 } },
       });
     }
-    if (frac > Math.max(T, 0.32)) {
+    if (frac > 0.32) {
       fire(2, {
         title: r.zh + "首都" + meta.cap + "沦陷",
         text: "「" + meta.cap + "」的医院走廊里躺满了人。市政厅宣布停止一切非必要服务，地铁停运，超市被抢空。这座城市的实际管理者，已经是你。",
@@ -547,7 +553,7 @@ const Engine = (function () {
         mod: { id: "capital-" + r.id, label: meta.cap + "秩序崩溃", icon: "🔥", tone: "red", dur: 26, eff: { spread: 1.16, land: 1.2 } },
       });
     }
-    if (deadFrac > 0.018 && frac > T) {
+    if (deadFrac > 0.018) {
       fire(4, {
         title: r.zh + "医疗系统全面崩溃",
         text: "「" + meta.cap + "」的医护人员在社交媒体上发出最后一条消息：我们没有床位、没有呼吸机、没有防护服。随后信号中断。",
@@ -555,7 +561,7 @@ const Engine = (function () {
         mod: { id: "med-" + r.id, label: r.zh + "医疗崩溃", icon: "💉", tone: "amber", dur: 30, eff: { heal: 0.55, cure: 0.75 } },
       });
     }
-    if (r.aware > 0.62 && frac > Math.max(T, 0.2)) {
+    if (r.aware > 0.62 && frac > 0.2) {
       fire(8, {
         title: r.zh + "军方接管防疫",
         text: "装甲车驶入「" + meta.cap + "」街头，军队接管了所有检查站与物资仓库。宵禁令生效——但士兵们也在咳嗽。",
@@ -563,7 +569,7 @@ const Engine = (function () {
         mod: { id: "mil-" + r.id, label: r.zh + "军管", icon: "🎖", tone: "blue", dur: 24, eff: { land: 0.7, spread: 0.9 } },
       });
     }
-    if (frac > Math.max(T, 0.55) && s.day > 60) {
+    if (frac > 0.55 && s.day > 60) {
       fire(16, {
         title: r.zh + "宣布「与病毒共存」",
         text: "「" + meta.cap + "」的发布会上，官员承认已经无法阻断传播，防疫政策转向保经济。股市短暂反弹——然后继续下跌。",

@@ -947,7 +947,8 @@ function onMapMove(e) {
   }
 }
 function onMapClick(e) {
-  if (e.target !== C.cv) return;
+  if (e.target.closest && e.target.closest("#pickBar,#mapCtl,#pausedTag,#pops,#regionCard,.map-hint,#toast")) return;
+  if (e.target === C.cv || (e.target.closest && e.target.closest("#mapWrap"))) { /* ok */ } else return;
   if (Globe.state.moved > 4) { Globe.state.moved = 0; return; }
   if (!G.s && G.screen === "menu") {
     const p0 = canvasXY(e);
@@ -1897,7 +1898,13 @@ function refreshContinue() {
 function bind() {
   C.cv.addEventListener("mousemove", onMapMove);
   C.cv.addEventListener("mouseleave", () => { G.hover = null; });
-  C.cv.addEventListener("click", onMapClick);
+  $("mapWrap").addEventListener("click", onMapClick);
+  /* 选地区模式：捕获阶段监听，避免任何浮层遮挡点击 */
+  document.addEventListener("click", function (e) {
+    if (!G.pickMode) return;
+    if (e.target && e.target.closest && e.target.closest("#pickBar,#btnPickCancel")) return;
+    onMapClick(e);
+  }, true);
   const zc = () => { const V = Globe.state; return [V.cx, V.cy]; };
   $("btnZoomIn").addEventListener("click", () => { const c = zc(); Globe.zoomAt(1.28, c[0], c[1]); });
   $("btnZoomOut").addEventListener("click", () => { const c = zc(); Globe.zoomAt(1 / 1.28, c[0], c[1]); });

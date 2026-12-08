@@ -1,0 +1,28 @@
+const port = process.argv[2] || 9591;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = list.find((t) => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pend = new Map(); let id = 1;
+  ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m.result); pend.delete(m.id); } });
+  await new Promise((r) => (ws.readyState === 1 ? r() : ws.addEventListener("open", r)));
+  const send = (method, params = {}) => new Promise((res) => { const i = id++; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result;
+  await send("Runtime.enable"); await send("Page.enable");
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await send("Page.navigate", { url: "http://127.0.0.1:8797/index.html#menu" });
+  await sleep(3200);
+  const before = await ev(`window.__PLAGUE.G.origin`);
+  const btn = await ev(`(() => { const b = document.getElementById("btnPickOrigin"); if (b) b.click(); return window.__PLAGUE.G.pickMode; })()`);
+  await sleep(400);
+  const pos = await ev(`(() => { const d = REGION_DEFS.find(x => x.id === "Brazil"); const p = Globe.project(d.lon, d.lat); const r = document.getElementById("map").getBoundingClientRect(); return { x: r.left + p.x, y: r.top + p.y, d: p.d }; })()`);
+  const P = pos.value;
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: P.x, y: P.y, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: P.x, y: P.y, button: "left", clickCount: 1 });
+  await sleep(500);
+  const after = await ev(`({ origin: window.__PLAGUE.G.origin, pick: window.__PLAGUE.G.pickMode, label: document.getElementById("originName").textContent })`);
+  console.log(JSON.stringify({ before: before.value, pickMode: btn.value, clickAt: P, after: after.value }));
+  ws.close();
+})();

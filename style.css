@@ -848,3 +848,6 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
 .maj-foot .primary-btn{flex:0 0 auto;padding:8px 22px;white-space:nowrap}
 .maj-foot #majWhere{font-size:11px;color:#78838f}
 @media (max-width:520px){.major-card{width:94vw}.maj-body h2{font-size:17px}}
+
+.pop .p-thumb{flex:0 0 auto;width:64px;height:44px;border-radius:9px;object-fit:cover;border:1px solid rgba(140,170,200,.2);display:block}
+.pop.minor .p-thumb{width:50px;height:36px;border-radius:8px}

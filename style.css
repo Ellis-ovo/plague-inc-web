@@ -900,3 +900,7 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
   #geneGrid{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}
   #diffRow{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
 }
+
+/* 重大事件不挡操作 */
+#major{pointer-events:none!important}
+#major .major-card{pointer-events:auto!important;cursor:pointer}

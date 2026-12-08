@@ -1575,7 +1575,7 @@ function ensureMajorDom() {
         '<div class="maj-kicker">重大事件 · 全球直播</div>' +
         '<h2 id="majTitle"></h2>' +
         '<p id="majText"></p>' +
-        '<div class="maj-foot"><span id="majWhere"></span><button class="primary-btn" id="majOk">继续</button></div>' +
+        '<div class="maj-foot"><span id="majWhere"></span><button class="primary-btn" id="majOk">关闭</button></div>' +
       '</div>' +
     '</div>';
   document.body.appendChild(box);

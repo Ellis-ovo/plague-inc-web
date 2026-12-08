@@ -817,3 +817,16 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
   #topbar .daybox{margin:0}
   #topbar .ico-btn,#btnSound{width:26px;height:26px;font-size:12px}
 }
+
+/* 强制横屏（竖屏手机上把整个 app 旋转 90°，进入游戏时自动开启） */
+#app.rot{
+  position:fixed;top:0;left:0;
+  width:100vh!important;height:100vw!important;max-width:none!important;max-height:none!important;
+  transform-origin:0 0;
+  transform:translateX(100vw) rotate(90deg);
+  border-radius:0;
+}
+#rotExit{position:fixed;right:10px;bottom:10px;z-index:9999;display:none;
+  width:34px;height:34px;border-radius:10px;border:1px solid rgba(120,150,180,.35);
+  background:rgba(12,20,30,.72);color:#9fb6cc;font-size:15px;cursor:pointer;backdrop-filter:blur(6px)}
+#app.rot ~ #rotExit{display:block}

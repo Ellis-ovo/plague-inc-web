@@ -222,6 +222,12 @@ const Globe = (function () {
     updateView();
   }
   function getView() { return { yaw: V.yaw, pitch: V.pitch, zoom: V.zoom }; }
+  function setRot(v) { V.rot = !!v; }
+  function canvasPoint(cx, cy) {
+    const r = V.cv.getBoundingClientRect();
+    if (!V.rot) return { x: cx - r.left, y: cy - r.top };
+    return { x: cy - r.top, y: r.right - cx };
+  }
   function zoomAt(f, px, py) {
     const before = unproject(px, py);
     V.zoom = Math.max(0.85, Math.min(6.5, V.zoom * f));
@@ -278,7 +284,8 @@ const Globe = (function () {
         return;
       }
       if (!V.dragging) { if (V.onHover) V.onHover(e); return; }
-      const dx = e.clientX - V.lastX, dy = e.clientY - V.lastY;
+      let dx = e.clientX - V.lastX, dy = e.clientY - V.lastY;
+      if (V.rot) { const t = dy; dy = -dx; dx = t; }
       V.lastX = e.clientX; V.lastY = e.clientY;
       V.moved += Math.abs(dx) + Math.abs(dy);
       const k = 0.0046 / Math.sqrt(V.zoom);
@@ -308,7 +315,7 @@ const Globe = (function () {
   return {
     init, resize, setView, getView, zoomAt, flyTo, tick, updateView,
     project, visible, unproject, clipRing, fillRing, strokeRing, arc, parseRings,
-    setTexture, imagery, setOffset, hasTexture,
+    setTexture, imagery, setOffset, hasTexture, setRot, canvasPoint,
     get state() { return V; },
   };
 })();

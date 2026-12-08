@@ -187,6 +187,22 @@ function fitMap() {
   Globe.resize(w, h, dpr);
   C.ctx = C.cv.getContext("2d");
 }
+let G_ROT = false;
+function isPortraitPhone() {
+  return innerWidth < 900 && innerHeight > innerWidth;
+}
+function setRot(on) {
+  G_ROT = !!on;
+  const app = document.getElementById("app");
+  if (app) app.classList.toggle("rot", G_ROT);
+  if (typeof Globe !== "undefined" && Globe.setRot) Globe.setRot(G_ROT);
+  setTimeout(() => { window.dispatchEvent(new Event("resize")); fitMap(); draw(performance.now()); }, 80);
+}
+function canvasXY(e) {
+  if (G_ROT) return Globe.canvasPoint(e.clientX, e.clientY);
+  const r = C.cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
 function hitRegion(cssX, cssY) {
   if (!G.s && !G.pickMode && G.screen !== "menu") return null;
   const g = Globe.unproject(cssX, cssY);
@@ -827,8 +843,7 @@ function exitPick() {
 
 function onMapMove(e) {
   if (!G.s && !G.pickMode) return;
-  const rect = C.cv.getBoundingClientRect();
-  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const { x, y } = canvasXY(e);
   const r = hitRegion(x, y);
   if (r !== G.hover) {
     G.hover = r;
@@ -839,8 +854,8 @@ function onMapClick(e) {
   if (e.target !== C.cv) return;
   if (Globe.state.moved > 4) { Globe.state.moved = 0; return; }
   if (!G.s && G.screen === "menu") {
-    const rect0 = C.cv.getBoundingClientRect();
-    const rr = hitRegion(e.clientX - rect0.left, e.clientY - rect0.top);
+    const p0 = canvasXY(e);
+    const rr = hitRegion(p0.x, p0.y);
     if (!rr) return;
     setOrigin(rr.id);
     SFX.click();
@@ -850,7 +865,8 @@ function onMapClick(e) {
   }
   if (!G.s && !G.pickMode) return;
   const rect = C.cv.getBoundingClientRect();
-  const r = hitRegion(e.clientX - rect.left, e.clientY - rect.top);
+  const p1 = canvasXY(e);
+  const r = hitRegion(p1.x, p1.y);
   if (G.pickMode) {
     if (!r) return;
     setOrigin(r.id);
@@ -1301,6 +1317,7 @@ function renderAchievements(newOnes) {
 }
 
 function startGame() {
+  if (isPortraitPhone()) setRot(true);
   Globe.setOffset(0, 0);
   Globe.setView(0.52, 0.24, 1);
   const genes = Array.from(G.genes);
@@ -1474,8 +1491,10 @@ function loop(ts) {
   }
 
   const now = performance.now();
-  if (G.s) {
+  if (G.s || G.screen === "menu") {
     if (now - G.lastPaint > 32) { G.lastPaint = now; draw(now); }
+  }
+  if (G.s) {
     if (now - G.lastHud > 120) {
       G.lastHud = now;
       updateHud(G.s);

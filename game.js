@@ -1633,6 +1633,7 @@ function nextMajor() {
   const key = photoKey(ev);
   const grp = artGroup(ev);
   const list = [];
+  if (ev.region) list.push("img/" + key + "_" + ev.region + ".jpg");
   if (grp) list.push("img/" + key + "_" + grp + ".jpg");
   list.push("img/" + key + ".jpg");
   let idx = 0;

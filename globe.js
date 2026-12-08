@@ -246,10 +246,19 @@ const Globe = (function () {
     updateView();
   }
 
+  const PTS = new Map();
+  let pinchD = 0;
   function bind() {
     const cv = V.cv;
     cv.style.touchAction = "none";
     cv.addEventListener("pointerdown", (e) => {
+      PTS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (PTS.size === 2) {
+        const [a, b] = [...PTS.values()];
+        pinchD = Math.hypot(a.x - b.x, a.y - b.y);
+        V.dragging = false;
+        return;
+      }
       V.dragging = true; V.moved = 0;
       V.lastX = e.clientX; V.lastY = e.clientY;
       V.vx = 0; V.vy = 0;
@@ -257,6 +266,17 @@ const Globe = (function () {
       cv.classList.add("grabbing");
     });
     cv.addEventListener("pointermove", (e) => {
+      if (PTS.has(e.pointerId)) PTS.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (PTS.size === 2) {
+        const [a, b] = [...PTS.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchD > 0 && d > 0) {
+          const r = cv.getBoundingClientRect();
+          zoomAt(d / pinchD, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        }
+        pinchD = d;
+        return;
+      }
       if (!V.dragging) { if (V.onHover) V.onHover(e); return; }
       const dx = e.clientX - V.lastX, dy = e.clientY - V.lastY;
       V.lastX = e.clientX; V.lastY = e.clientY;
@@ -268,6 +288,8 @@ const Globe = (function () {
       updateView();
     });
     const up = (e) => {
+      PTS.delete(e.pointerId);
+      if (PTS.size < 2) pinchD = 0;
       if (!V.dragging) return;
       V.dragging = false;
       cv.classList.remove("grabbing");

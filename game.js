@@ -1552,8 +1552,9 @@ function buildStart() {
 }
 function showMenu() {
   G.screen = "menu";
-  Globe.setOffset(-C.cssW * 0.1, -6);
-  Globe.setView(0.52, 0.24, 0.96);
+  const narrow = C.cssW < 780;
+  Globe.setOffset(narrow ? 0 : -C.cssW * 0.1, narrow ? -C.cssH * 0.30 : -6);
+  Globe.setView(narrow ? 0.9 : 0.52, 0.22, narrow ? 0.9 : 0.96);
   G.s = null;
   G.ended = false;
   G.dilemma = null;

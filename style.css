@@ -845,7 +845,7 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
 .maj-body p{font-size:13px;line-height:1.8;color:#b9c4d0;margin:0 0 14px}
 .maj-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .maj-foot #majWhere{flex:1;min-width:0;line-height:1.5}
-.maj-foot .primary-btn{flex:0 0 auto;padding:8px 22px;white-space:nowrap}
+.maj-foot .primary-btn{flex:0 0 auto;width:auto!important;padding:9px 26px;white-space:nowrap;min-width:132px}
 .maj-foot #majWhere{font-size:11px;color:#78838f}
 @media (max-width:520px){.major-card{width:94vw}.maj-body h2{font-size:17px}}
 

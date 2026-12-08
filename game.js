@@ -493,7 +493,8 @@ function popArt(key) {
 /* ---------------- 普通事件的程序化缩略图 ---------------- */
 const TONE_RGB = { red: [200, 40, 52], amber: [214, 150, 44], gold: [224, 176, 64], blue: [60, 120, 200], green: [46, 160, 110], purple: [140, 90, 200], cyan: [60, 170, 190] };
 function eventArt(o) {
-  const key = (o.tone || "red") + "|" + (o.icon || "•");
+  const txt = o.text || o.title || "";
+  const key = (o.tone || "red") + "|" + (o.icon || "•") + "|" + txt.slice(0, 48);
   G.artCache = G.artCache || {};
   if (G.artCache[key]) return G.artCache[key];
   const W = 320, H = 168;
@@ -523,8 +524,17 @@ function eventArt(o) {
   x.fillStyle = "#fff"; x.globalAlpha = 0.96;
   x.fillText(o.icon || "•", W / 2, H * 0.5);
   x.globalAlpha = 1;
+  let hh = 0; for (let i = 0; i < txt.length; i++) hh = (hh * 31 + txt.charCodeAt(i)) & 0xffff;
+  const hs = (hh % 44) - 22;
+  const sh = (v) => Math.max(0, Math.min(255, Math.round(v + hs)));
+  c = [sh(c[0]), sh(c[1]), sh(c[2])];
+  const mz = /「(.+?)」/.exec(txt);
+  o.zh = (mz && mz[1]) || o.zh || "";
+  const fc = o.flagColor || "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+  x.fillStyle = fc; x.globalAlpha = 0.9; x.fillRect(0, H - 3, W, 3); x.globalAlpha = 1;
   x.fillStyle = "rgba(255,255,255,.55)"; x.font = "600 9px sans-serif";
   x.textAlign = "left"; x.fillText("PLAGUE CORP.", 8, 12);
+  if (o.region || o.zh) { x.font = "700 11px 'Microsoft YaHei',sans-serif"; x.fillStyle = "rgba(255,255,255,.92)"; x.textAlign = "right"; x.fillText(o.zh || "", W - 16, 12); x.textAlign = "left"; }
   x.fillStyle = "rgba(255,70,70,.95)";
   x.beginPath(); x.arc(W - 10, 9, 3, 0, Math.PI * 2); x.fill();
   const url = cv.toDataURL("image/png");

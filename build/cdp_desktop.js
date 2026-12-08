@@ -1,0 +1,26 @@
+﻿const fs = require("fs");
+const port = 9541;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = list.find((t) => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pend = new Map(); let id = 1; const exc = [];
+  ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m.result); pend.delete(m.id); } if (m.method === "Runtime.exceptionThrown") exc.push(m.params.exceptionDetails.text); });
+  await new Promise((r) => (ws.readyState === 1 ? r() : ws.addEventListener("open", r)));
+  const send = (method, params = {}) => new Promise((res) => { const i = id++; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (e) => (await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true })).result;
+  await send("Runtime.enable"); await send("Page.enable");
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: "http://127.0.0.1:8792/index.html#menu" });
+  await sleep(3600);
+  await ev(`(() => { const g = document.querySelectorAll('#geneGrid .gcard'); g[0].click(); g[1].click(); g[2].click(); document.getElementById('btnStart').click(); })()`);
+  await sleep(1500);
+  await ev(`window.__PLAGUE.G.paused = true; window.__PLAGUE.G.s.dna = 30;`);
+  await sleep(700);
+  const st = await ev(`(() => ({ rot: document.getElementById('app').classList.contains('rot'), w: innerWidth, day: window.__PLAGUE.G.s.day }))()`);
+  const s = await send("Page.captureScreenshot", { format: "png" });
+  fs.writeFileSync("build\\d1_game.png", Buffer.from(s.data, "base64"));
+  console.log(JSON.stringify({ st: st.value, exc }, null, 1));
+  ws.close();
+})();

@@ -1,0 +1,10 @@
+﻿const fs = require("fs"), vm = require("vm");
+const ctx = { console, Math };
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync("map-data.js", "utf8"), ctx);
+vm.runInContext(fs.readFileSync("engine.js", "utf8") + "\nglobalThis.__R = REGION_DEFS;", ctx);
+const R = ctx.__R;
+const pick = ["Chad", "Nepal", "Peru", "United States of America", "Norway", "India", "China", "Brazil", "Somalia", "Japan"];
+pick.forEach(id => { const d = R.find(x => x.id === id); if (d) console.log(id, "wealth=" + d.wealth, "health=" + d.health, "air=" + d.air, "sea=" + d.sea); });
+const ws = R.map(r => r.wealth).sort((a,b)=>a-b);
+console.log("wealth min/med/max:", ws[0], ws[Math.floor(ws.length/2)], ws[ws.length-1]);

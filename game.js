@@ -771,11 +771,15 @@ function selectRegion(r) {
 function renderRegionCard(r) {
   const pop = Math.max(1, r.pop);
   $("rcName").textContent = r.zh;
-  $("rcTag").textContent =
+  $("rcTag").innerHTML =
     "人口 " + fmt(r.pop) + " · " + climateName(r.def.climate) + " · " +
     (r.def.wealth > 0.7 ? "富裕" : r.def.wealth > 0.4 ? "中等收入" : "贫困") +
     " · 医疗 " + Math.round(Math.min(1, (r.def.health > 1.2 ? r.def.health / 3 : (r.def.health || 0.5))) * 100) + "% · " +
-    (r.def.nb ? r.def.nb.length : 0) + " 个邻国";
+    (r.def.nb ? r.def.nb.length : 0) + " 个邻国" +
+    ((r.trait || (E.regionTraitOf && E.regionTraitOf(r.id)))
+      ? ' · <b class="rct"><span title="' + esc(((r.trait || E.regionTraitOf(r.id)).d || "")) + '">' +
+        esc((r.trait || E.regionTraitOf(r.id)).i + " " + (r.trait || E.regionTraitOf(r.id)).n) + "</span></b>"
+      : "");
   $("rcInf").textContent = pct((r.infected + r.dead) / pop, 2);
   $("rcInfBar").style.width = clamp(((r.infected + r.dead) / pop) * 100, 0, 100) + "%";
   $("rcDead").textContent = pct(r.dead / pop, 2);
@@ -800,12 +804,8 @@ function renderRegionCard(r) {
   else if (r.infected > 0) { badge.textContent = "疫情蔓延"; badge.className = "rc-badge"; badge.style.color = ""; }
   else { badge.textContent = "尚无病例"; badge.className = "rc-badge ok"; badge.style.color = ""; }
   $("rcTarget").textContent = (G.sel && G.sel.id === r.id && G.opTarget) ? "行动目标 ✓" : "设为行动目标";
-  const tags = (E.regionTags ? E.regionTags(r) : []);
   const tagEl = $("rcTags");
-  if (tagEl) {
-    tagEl.innerHTML = tags.map((t) => '<i class="rtag">' + esc(t) + "</i>").join("");
-    tagEl.hidden = tags.length === 0;
-  }
+  if (tagEl) { tagEl.hidden = true; tagEl.innerHTML = ""; }
 }
 function climateName(c) {
   return { hot: "炎热", cold: "寒冷", arid: "干旱", temperate: "温带" }[c] || "温带";

@@ -209,16 +209,23 @@ function setRot(on) {
   app.classList.toggle("rot", G_ROT);
   if (G_ROT) {
     const { w, h } = viewSize();
-    app.style.width = h + "px";
-    app.style.height = w + "px";
-    app.style.transform = "translateX(" + w + "px) rotate(90deg)";
+    /* CSS 里 .rot 的 width/height 带 !important，这里必须同样用 important 覆盖 */
+    app.style.setProperty("width", h + "px", "important");
+    app.style.setProperty("height", w + "px", "important");
+    app.style.setProperty("transform-origin", "0 0", "important");
+    app.style.setProperty("transform", "translateX(" + w + "px) rotate(90deg)", "important");
+    app.style.setProperty("position", "fixed", "important");
+    app.style.setProperty("top", "0", "important");
+    app.style.setProperty("left", "0", "important");
+    document.documentElement.classList.add("is-rot");
   } else {
-    app.style.width = "";
-    app.style.height = "";
-    app.style.transform = "";
+    for (const p of ["width", "height", "transform", "transform-origin", "position", "top", "left"]) {
+      app.style.removeProperty(p);
+    }
+    document.documentElement.classList.remove("is-rot");
   }
   if (typeof Globe !== "undefined" && Globe.setRot) Globe.setRot(G_ROT);
-  const relayout = () => { fitMap(); if (typeof Globe !== "undefined") Globe.setRot(G_ROT); draw(performance.now()); };
+  const relayout = () => { C.cssW = 0; C.cssH = 0; fitMap(); if (typeof Globe !== "undefined") Globe.setRot(G_ROT); draw(performance.now()); };
   requestAnimationFrame(() => requestAnimationFrame(relayout));
   setTimeout(relayout, 200);
   setTimeout(relayout, 600);
@@ -1842,6 +1849,11 @@ function bind() {
     if (G.s && !G.ended && !confirm("放弃当前对局并重新开始？")) return;
     showMenu();
   });
+  const rotBtn = $("btnRotate");
+  if (rotBtn) {
+    rotBtn.addEventListener("click", () => { setRot(!G_ROT); toast(G_ROT ? "已翻转横屏" : "已恢复竖屏"); });
+    if (!isPortraitPhone()) rotBtn.style.display = "none";
+  }
   $("btnSound").addEventListener("click", () => {
     G.sound = !G.sound;
     $("btnSound").textContent = G.sound ? "🔊" : "🔇";

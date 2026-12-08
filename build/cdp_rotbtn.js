@@ -1,0 +1,33 @@
+
+const port = 9621;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const list = await (await fetch("http://127.0.0.1:" + port + "/json/list")).json();
+  const page = list.find((t) => t.type === "page");
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  const pend = new Map(); let id = 1; const exc = [];
+  ws.addEventListener("message", (ev) => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m.result); pend.delete(m.id); } if (m.method === "Runtime.exceptionThrown") exc.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text); });
+  await new Promise((r) => (ws.readyState === 1 ? r() : ws.addEventListener("open", r)));
+  const send = (method, params = {}) => new Promise((res) => { const i = id++; pend.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
+  const ev = async (e) => { const r = await send("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }); const res = r.result || {}; if (res.exceptionDetails) return "THROW " + res.exceptionDetails.text; return typeof res.value === "string" ? res.value : JSON.stringify(res.value); };
+  const shot = async (n) => { const s = await send("Page.captureScreenshot", { format: "png" }); require("fs").writeFileSync("build/" + n + ".png", Buffer.from(s.data, "base64")); };
+  await send("Runtime.enable"); await send("Page.enable");
+  await send("Network.setCacheDisabled", { cacheDisabled: true });
+  await send("Emulation.setUserAgentOverride", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", platform: "iPhone" });
+  await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send("Page.navigate", { url: "http://127.0.0.1:8797/index.html#menu" });
+  await sleep(2800);
+  const probe = "(() => { const a=document.getElementById('app'), m=document.getElementById('map'), s=document.getElementById('stage'); const r=a.getBoundingClientRect(); return JSON.stringify({rot: document.documentElement.classList.contains('is-rot'), app:[Math.round(r.width),Math.round(r.height)], w:a.style.width, h:a.style.height, map:[m.width,m.height], stage:[Math.round(s.getBoundingClientRect().width),Math.round(s.getBoundingClientRect().height)], btn: !!document.getElementById('btnRotate'), btnVisible: document.getElementById('btnRotate') ? getComputedStyle(document.getElementById('btnRotate')).display : 'none'}); })()";
+  console.log("BEFORE " + await ev(probe));
+  await ev("document.getElementById('btnRotate').click()");
+  await sleep(900);
+  console.log("AFTER " + await ev(probe));
+  await shot("y1_rot_menu");
+  await ev("(() => { const g=document.querySelectorAll('#geneGrid .gcard'); g[0].click(); g[1].click(); g[2].click(); document.getElementById('btnStart').click(); return 1; })()");
+  await sleep(1500);
+  await shot("y2_rot_game");
+  console.log("GAME " + await ev(probe));
+  console.log("EXC " + JSON.stringify(exc));
+  ws.close();
+})();

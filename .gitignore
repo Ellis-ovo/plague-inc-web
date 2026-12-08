@@ -1,0 +1,7 @@
+﻿# 依赖/缓存
+node_modules/
+__pycache__/
+*.pyc
+# 构建中间产物
+build/world3.dat
+build/*.png

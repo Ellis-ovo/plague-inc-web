@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瘟疫公司 · PLAGUE CORP.</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ═════ 顶栏 ═════ -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">☣</div>
+      <div class="brand-txt">
+        <h1>瘟疫公司</h1>
+        <span>PLAGUE CORP.</span>
+      </div>
+    </div>
+    <div class="tb-mid">
+      <div class="day-box">第 <b id="dayNum">0</b> 天</div>
+      <div id="statusChip" class="chip st-0">潜伏期</div>
+      <div class="mini-row">
+        <div class="mini" title="基本传染数：每名感染者平均能传染几个人"><span>R0</span><b id="miniR0">—</b></div>
+        <div class="mini" title="当前致死率"><span>致死</span><b id="miniLeth">—</b></div>
+        <div class="mini" title="进行中的世界事件"><span>事件</span><b id="miniMods">0</b></div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="spd-group">
+        <button class="spd" data-speed="0" title="暂停 / 继续（空格）">❚❚</button>
+        <button class="spd active" data-speed="1" title="1 倍速">1×</button>
+        <button class="spd" data-speed="2" title="2 倍速">2×</button>
+        <button class="spd" data-speed="3" title="3 倍速">3×</button>
+      </div>
+      <button id="btnSound" class="tb-btn" title="音效开关">🔊</button>
+      <button id="btnRestart" class="tb-btn" title="重新开始">↻ 重开</button>
+    </div>
+  </header>
+
+  <!-- ═════ 状态条 ═════ -->
+  <section id="statbar">
+    <div class="stat">
+      <div class="stat-head"><span class="dot red"></span>总感染</div>
+      <div class="stat-main"><b id="statInf">0</b></div>
+      <div class="stat-sub" id="statInfSub">0.000% 人口</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span class="dot amber"></span>现存感染</div>
+      <div class="stat-main"><b id="statAlive">0</b></div>
+      <div class="stat-sub" id="statAliveSub">+0 / 天</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span class="dot grey"></span>死亡</div>
+      <div class="stat-main"><b id="statDead">0</b></div>
+      <div class="stat-sub" id="statDeadSub">0.000% 人口</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span class="dot blue"></span>解药研发</div>
+      <div class="stat-main"><b id="statCure">0%</b></div>
+      <div class="curebar"><i id="cureFill"></i></div>
+      <div class="stat-sub" id="statCureSub">+0.00% / 天</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span class="dot green"></span>DNA 点数</div>
+      <div class="stat-main"><b id="statDna">0</b></div>
+      <div class="stat-sub" id="statDnaSub">+0.0 / 天</div>
+    </div>
+    <div class="stat">
+      <div class="stat-head"><span class="dot cyan"></span>感染国家</div>
+      <div class="stat-main"><b id="statCty">0</b><em>/<span id="statCtyTotal">43</span></em></div>
+      <div class="stat-sub" id="statCtySub">0 国封锁边境</div>
+    </div>
+  </section>
+
+  <!-- ═════ 主舞台 ═════ -->
+  <main id="stage">
+    <div id="mapWrap">
+      <canvas id="map"></canvas>
+
+      <!-- 顶部：新闻横幅 -->
+      <div id="newsBanner" class="banner" hidden>
+        <div class="b-ico">📰</div>
+        <div class="b-body">
+          <div class="b-title">标题</div>
+          <div class="b-text">内容</div>
+          <div class="b-chips"></div>
+        </div>
+        <button class="b-close">×</button>
+      </div>
+
+      <!-- 事件弹窗堆叠 -->
+      <div id="pops" class="pops"></div>
+      <!-- 左上：进行中的事件 -->
+      <div id="chips" class="chips"></div>
+
+      <!-- 左下：滚动情报 -->
+      <div id="feed" class="feed"></div>
+
+      <!-- 右侧：地球控制 -->
+      <div id="mapCtl" class="map-ctl">
+        <button id="btnZoomIn" title="放大">+</button>
+        <button id="btnZoomOut" title="缩小">−</button>
+        <button id="btnGlobeReset" title="重置视角">⟲</button>
+      </div>
+      <div class="map-hint">拖动旋转地球 · 滚轮缩放</div>
+      <!-- 右下：图例 -->
+      <div id="legend" class="legend">
+        <div class="lg-row"><i class="lg-dot" style="background:#3a2630"></i>未感染</div>
+        <div class="lg-row"><i class="lg-dot lg-red"></i>感染点（&lt;60%）</div>
+        <div class="lg-row"><i class="lg-dot" style="background:#de3642"></i>重度感染（≥60%）</div>
+        <div class="lg-row"><i class="lg-dot" style="background:#28100f"></i>死亡</div>
+        <div class="lg-row"><i class="lg-dash"></i>边境封锁</div>
+      </div>
+
+      <!-- 选地区模式提示条 -->
+      <div id="pickBar" class="pick-bar" hidden>
+        <span>点击地图上的国家，作为零号感染地区</span>
+        <button id="btnPickCancel">取消</button>
+      </div>
+
+      <!-- 右侧：地区卡 -->
+      <div id="regionCard" class="region-card" hidden>
+        <button class="rc-close" id="rcClose">×</button>
+        <div class="rc-head">
+          <div class="rc-name" id="rcName">地区</div>
+          <div class="rc-tag" id="rcTag">人口 · 气候</div>
+        </div>
+        <div class="rc-bars">
+          <div class="rc-bar"><span>感染</span><div class="bwrap"><i id="rcInfBar"></i></div><b id="rcInf">0%</b></div>
+          <div class="rc-bar"><span>死亡</span><div class="bwrap"><i id="rcDeadBar" class="dead"></i></div><b id="rcDead">0%</b></div>
+          <div class="rc-bar"><span>警觉</span><div class="bwrap"><i id="rcAwareBar" class="aware"></i></div><b id="rcAware">0%</b></div>
+        </div>
+        <div class="rc-grid">
+          <div><span>现存感染</span><b id="rcActive">0</b></div>
+          <div><span>存活人口</span><b id="rcAlive">0</b></div>
+          <div><span>应对等级</span><b id="rcResp">无</b></div>
+          <div><span>交通</span><b id="rcTraffic">正常</b></div>
+        </div>
+        <div class="rc-badge" id="rcBadge">疫情蔓延</div>
+        <div class="rc-actions">
+          <button id="rcTarget" class="ghost-btn">设为行动目标</button>
+        </div>
+      </div>
+
+      <div id="pausedTag" class="paused-tag" hidden>已暂停 · 按空格继续 · 暂停时仍可进化</div>
+      <div id="toast" class="toast" hidden></div>
+    </div>
+
+    <!-- ═════ 右侧面板 ═════ -->
+    <aside id="panel">
+      <div class="panel-head">
+        <div class="tabs">
+          <button class="tab on" data-tab="evolve"><span>🧬</span>进化</button>
+          <button class="tab" data-tab="ops"><span>🛰️</span>行动</button>
+          <button class="tab" data-tab="intel"><span>🌍</span>世界</button>
+          <button class="tab" data-tab="data"><span>📈</span>数据</button>
+        </div>
+        <div class="panel-sub" id="panelSub">细菌 · 普通难度</div>
+      </div>
+
+      <div class="panel-body">
+        <!-- 进化 -->
+        <div class="pane on" id="pane-evolve">
+          <div class="seg" id="catSeg">
+            <button data-cat="t" class="on">传播</button>
+            <button data-cat="s">症状</button>
+            <button data-cat="a">能力</button>
+          </div>
+          <div class="list" id="traitList"></div>
+        </div>
+
+        <!-- 行动 -->
+        <div class="pane" id="pane-ops">
+          <div class="hint-line" id="opHint">选择一个国家后使用行动。</div>
+          <div class="op-list" id="opList"></div>
+        </div>
+
+        <!-- 世界 -->
+        <div class="pane" id="pane-intel">
+          <div class="intel-block">
+            <div class="blk-title">全球态势</div>
+            <div class="meter-row"><span>全球警觉</span><div class="bwrap"><i id="intAwareBar"></i></div><b id="intAware">0%</b></div>
+            <div class="meter-row"><span>交通封锁</span><div class="bwrap"><i id="intCloseBar" class="amber"></i></div><b id="intClose">0/43</b></div>
+            <div class="meter-row"><span>解药资助</span><div class="bwrap"><i id="intFundBar" class="blue"></i></div><b id="intFund">0</b></div>
+            <div class="mod-list" id="modList"></div>
+          </div>
+          <div class="intel-block">
+            <div class="blk-title">地区情报 <span id="intCount"></span></div>
+            <input id="intSearch" class="search" placeholder="搜索国家…">
+            <div class="cty-list" id="ctyList"></div>
+          </div>
+        </div>
+
+        <!-- 数据 -->
+        <div class="pane" id="pane-data">
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div class="chart-block">
+            <div class="blk-title">感染与死亡（对数）</div>
+            <canvas id="chartInf" class="chart"></canvas>
+          </div>
+          <div class="chart-block">
+            <div class="blk-title">解药进度</div>
+            <canvas id="chartCure" class="chart"></canvas>
+          </div>
+          <div class="intel-block">
+            <div class="blk-title">大事记</div>
+            <div class="timeline" id="timeline"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <div class="foot-stat"><span>严重度</span><div class="bwrap"><i id="footSev"></i></div><b id="footSevN">0.00</b></div>
+        <div class="foot-stat"><span>致死率</span><div class="bwrap"><i id="footLeth" class="red"></i></div><b id="footLethN">0.00%</b></div>
+        <div class="foot-stat"><span>传染力</span><div class="bwrap"><i id="footInf" class="amber"></i></div><b id="footInfN">0.00</b></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ═════ 开始界面 ═════ -->
+  <div id="startScreen" class="overlay">
+    <div class="start-card">
+      <div class="start-head">
+        <div class="brand-mark big">☣</div>
+        <div>
+          <h2>瘟疫公司</h2>
+          <p>你是病原体。目标只有一个：<em>让人类灭绝。</em></p>
+        </div>
+      </div>
+
+      <div class="step"><span class="step-n">1</span>选择病原体</div>
+      <div class="pgrid" id="pathogenGrid"></div>
+
+      <div class="step"><span class="step-n">2</span>选择难度</div>
+      <div class="drow" id="diffRow"></div>
+
+      <div class="step"><span class="step-n">3</span>选择基因改造 <small id="geneCount">0/3</small></div>
+      <div class="ggrid" id="geneGrid"></div>
+
+      <div class="step"><span class="step-n">4</span>零号感染地区 <small>在地图上点击选择</small></div>
+      <div class="orow">
+        <button id="btnPickOrigin" class="origin-btn"><span class="ob-ico">📍</span><span id="originName">—</span><em>点击此处，然后在地图上点选国家</em></button>
+        <div class="ohint" id="originHint"></div>
+      </div>
+
+      <button id="btnStart" class="primary-btn">开 始 爆 发</button>
+      <div class="start-foot">游戏会实时推进：先低调传播，再堆叠致死症状，同时用抗药与潜伏拖慢解药。</div>
+    </div>
+  </div>
+
+  <!-- ═════ 结束界面 ═════ -->
+  <div id="endScreen" class="overlay" hidden>
+    <div class="end-card">
+      <div class="end-ico" id="endIco">☠</div>
+      <h2 id="endTitle">人类灭绝</h2>
+      <p class="end-desc" id="endDesc"></p>
+      <div class="rank" id="endRank"></div>
+      <div class="end-grid" id="endGrid"></div>
+      <div class="end-timeline" id="endTimeline"></div>
+      <div class="end-btns">
+        <button id="btnAgain" class="primary-btn">再 来 一 局</button>
+        <button id="btnBackMenu" class="ghost-btn wide">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═════ 突发抉择 ═════ -->
+  <div id="dilemma" class="overlay" hidden>
+    <div class="dil-card">
+      <div class="dil-ico" id="dilIco">⚠</div>
+      <div class="dil-title" id="dilTitle">突发状况</div>
+      <div class="dil-text" id="dilText"></div>
+      <div class="dil-opts" id="dilOpts"></div>
+      <div class="dil-foot">抉择期间时间静止</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="map-data.js"></script>
+  <script src="build/earth_tex.js"></script>
+  <script src="globe.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

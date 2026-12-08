@@ -512,7 +512,7 @@ const Engine = (function () {
     if ((r.def.wealth || 1) >= 3 || (r.def.health || 0) >= 4) return "dev";
     return null;
   }
-  const MAJOR_THRESH = { p5: 0.03, hot: 0.10, dev: 0.20 };
+  const MAJOR_THRESH = { p5: 0.80, hot: 0.10, dev: 0.20 };
 
   function majorEvents(s, r, events) {
     if ((s.majorCount || 0) >= 22) return;

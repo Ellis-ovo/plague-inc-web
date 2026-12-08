@@ -1505,14 +1505,19 @@ const ART_PHOTOS = {
   news:      "img/news.jpg",
 };
 function photoKey(ev) {
-  const t = (ev.title || "") + (ev.text || "");
-  if (/元首|总统|首相|主席|确诊/.test(t)) return "president";
-  if (/首都|沦陷|封城|宵禁/.test(t)) return "capital";
-  if (/医院|医疗|病床|崩溃/.test(t)) return "medical";
-  if (/军|接管|戒严|检查站/.test(t)) return "military";
-  if (/共存|复工|恢复|口罩/.test(t)) return "coexist";
-  if (/解药|疫苗|实验/.test(t)) return "cure";
-  if (/聚集|集会|热区|人群/.test(t)) return "hotspot";
+  const T = ev.title || "";
+  const X = T + (ev.text || "");
+  const R = [
+    ["president", /元首|总统|总理|首相|主席|最高领导人|确诊/],
+    ["military",  /军方|军队|军管|接管|戒严|检查站|装甲车/],
+    ["capital",   /首都|沦陷|封城/],
+    ["medical",   /医院|医疗|病床|崩溃/],
+    ["coexist",   /共存|复工|恢复|口罩/],
+    ["cure",      /解药|疫苗|实验/],
+    ["hotspot",   /聚集|集会|热区|人群/],
+  ];
+  for (let i = 0; i < R.length; i++) if (R[i][1].test(T)) return R[i][0];
+  for (let i = 0; i < R.length; i++) if (R[i][1].test(X)) return R[i][0];
   return "news";
 }
 /* 地区分组：不同国家用不同配图 */

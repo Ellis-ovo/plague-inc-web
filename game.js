@@ -189,7 +189,9 @@ function fitMap() {
 }
 let G_ROT = false;
 function isPortraitPhone() {
-  return innerWidth < 900 && innerHeight > innerWidth;
+  const touch = (navigator.maxTouchPoints || 0) > 0 ||
+    (window.matchMedia && matchMedia("(pointer:coarse)").matches);
+  return touch && innerWidth < 900 && innerHeight > innerWidth;
 }
 function setRot(on) {
   G_ROT = !!on;

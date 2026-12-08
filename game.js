@@ -188,6 +188,7 @@ function fitMap() {
   C.ctx = C.cv.getContext("2d");
 }
 let G_ROT = false;
+let G_rotHintOff = false;
 function isPortraitPhone() {
   const touch = (navigator.maxTouchPoints || 0) > 0 ||
     (window.matchMedia && (matchMedia("(pointer:coarse)").matches || matchMedia("(any-pointer:coarse)").matches)) ||
@@ -2017,9 +2018,10 @@ let rotT = 0;
 function syncRot() {
   clearTimeout(rotT);
   rotT = setTimeout(() => {
-    if (isPortraitPhone()) setRot(true);
-    else if (G_ROT) setRot(false);
-    else fitMap();
+    const p = isPortraitPhone();
+    const hint = document.getElementById("rotHint");
+    if (hint) hint.hidden = !p || G_rotHintOff;
+    if (!p && G_ROT) setRot(false); else fitMap();
   }, 180);
 }
 function boot() {
@@ -2027,6 +2029,11 @@ function boot() {
   window.addEventListener("resize", syncRot);
   window.addEventListener("orientationchange", syncRot);
   setTimeout(syncRot, 60); syncRot();   /* 启动即判定 */
+  const skipBtn = document.getElementById("rotHintSkip");
+  if (skipBtn) skipBtn.addEventListener("click", () => {
+    G_rotHintOff = true;
+    const h = document.getElementById("rotHint"); if (h) h.hidden = true;
+  });
   if (window.visualViewport) window.visualViewport.addEventListener("resize", syncRot);
   setupMap();
   buildStart();

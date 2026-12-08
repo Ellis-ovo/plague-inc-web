@@ -1085,3 +1085,12 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
   .stat .sl{font-size:7.5px!important}
   .stat .sv{font-size:13.5px!important}
 }
+
+/* ==== PORTRAIT FIX-5 ==== */
+@media (max-width:760px) and (orientation:portrait){
+  .brand .b-name,.brand .b-sub,.brand .b-title{display:none!important}
+  .brand{flex:0 0 auto!important;margin-right:2px!important}
+  .daybox{margin-right:auto!important;flex:0 0 auto!important}
+  .daybox b{font-size:14px!important}
+  #topbar .spdrow, #topbar .spds{flex:0 0 auto!important;margin-left:auto!important}
+}

@@ -1598,11 +1598,14 @@ function nextMajor() {
   where.textContent = "📍 " + (ev.zh || "") + (ev.cap ? " · " + ev.cap : "") + " ｜ 第 " + (G.s ? Math.round(G.s.day) : 0) + " 天";
   box.hidden = false;
   requestAnimationFrame(() => box.classList.add("show"));
-  if (G.s && G.s.status === "playing" && !EmissionPaused()) setSpeedKeep(0);
+  /* 不暂停：弹窗只是提示，游戏继续跑 */
+  clearTimeout(G.majorTimer);
+  G.majorTimer = setTimeout(() => { if (G.majorOpen === ev) closeMajor(); }, 7000);
   SFX.bad();
 }
 
 function closeMajor() {
+  clearTimeout(G.majorTimer);
   const box = G.majorEl;
   if (!box) return;
   box.classList.remove("show");

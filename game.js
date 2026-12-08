@@ -1493,6 +1493,28 @@ function stepGame(dt) {
 }
 
 /* ---------------- 重大事件弹窗（程序生成画面） ---------------- */
+/* 免费图库图片：想要 AI 图时，把这里换成 img/xxx.jpg 即可 */
+const ART_PHOTOS = {
+  president: "img/president.jpg",
+  capital:   "img/capital.jpg",
+  medical:   "img/medical.jpg",
+  military:  "img/military.jpg",
+  coexist:   "img/coexist.jpg",
+  cure:      "img/cure.jpg",
+  hotspot:   "img/hotspot.jpg",
+  news:      "img/news.jpg",
+};
+function photoKey(ev) {
+  const t = (ev.title || "") + (ev.text || "");
+  if (/元首|总统|首相|主席|确诊/.test(t)) return "president";
+  if (/首都|沦陷|封城|宵禁/.test(t)) return "capital";
+  if (/医院|医疗|病床|崩溃/.test(t)) return "medical";
+  if (/军|接管|戒严|检查站/.test(t)) return "military";
+  if (/共存|复工|恢复|口罩/.test(t)) return "coexist";
+  if (/解药|疫苗|实验/.test(t)) return "cure";
+  if (/聚集|集会|热区|人群/.test(t)) return "hotspot";
+  return "news";
+}
 function majorArt(ev) {
   const W = 460, H = 230;
   const cv = document.createElement("canvas");
@@ -1591,7 +1613,11 @@ function nextMajor() {
   const box = ensureMajorDom();
   G.majorOpen = ev;
   const img = box.querySelector("#majImg");
-  try { img.src = majorArt(ev); } catch (err) { img.removeAttribute("src"); }
+  let fallback = "";
+  try { fallback = majorArt(ev); } catch (err) { fallback = ""; }
+  const photo = ART_PHOTOS[photoKey(ev)];
+  img.onerror = () => { img.onerror = null; if (fallback) img.src = fallback; };
+  img.src = photo || fallback;
   box.querySelector("#majTitle").textContent = ev.title;
   box.querySelector("#majText").textContent = ev.text;
   const where = box.querySelector("#majWhere");

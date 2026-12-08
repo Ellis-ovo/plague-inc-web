@@ -919,7 +919,9 @@ function updateOriginLabel() {
 function enterPick() {
   G.pickMode = true;
   G.hover = null;
-  $("startScreen").classList.add("picking"); document.body.classList.add("picking");
+  $("startScreen").classList.add("picking");
+  $("startScreen").style.display = "none";
+  document.body.classList.add("picking");
   $("pickBar").hidden = false;
   C.cv.style.cursor = "crosshair";
   draw(performance.now());
@@ -927,7 +929,9 @@ function enterPick() {
 function exitPick() {
   G.pickMode = false;
   G.hover = null;
-  $("startScreen").classList.remove("picking"); document.body.classList.remove("picking");
+  $("startScreen").classList.remove("picking");
+  $("startScreen").style.display = "";
+  document.body.classList.remove("picking");
   $("pickBar").hidden = true;
   C.cv.style.cursor = "default";
   draw(performance.now());

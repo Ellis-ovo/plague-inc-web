@@ -1094,3 +1094,8 @@ body.picking #statbar,body.picking #panel{opacity:.12;pointer-events:none}body.p
   .daybox b{font-size:14px!important}
   #topbar .spdrow, #topbar .spds{flex:0 0 auto!important;margin-left:auto!important}
 }
+
+/* ==== PICK FIX ==== */
+#startScreen{pointer-events:none!important}
+#startScreen .start-card{pointer-events:auto!important}
+body.picking #startScreen{display:none!important}
